@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>信息变化监控 · 本地安装</title>
+<style>
+:root{color-scheme:light dark;--ink:#152738;--muted:#536677;--paper:#fff;--tint:#086858;--border:#879ba544;--wash:#8097a510}
+@media(prefers-color-scheme:dark){:root{--ink:#ecf3f7;--paper:#151d27;--muted:#bdcedb;--tint:#80e8c4}}
+*{box-sizing:border-box}body{max-width:880px;margin:40px auto;padding:0 26px;font:16px/1.65 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+header,.row,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid var(--border)}
+h1,h2,p{margin:0}h1{font-size:28px}h2{font-size:19px;margin:23px 0 8px}p{color:var(--muted)}
+small,a{color:var(--tint);font-weight:600}nav{margin:14px 0;gap:7px}
+button{font:inherit;font-size:14px;color:inherit;background:var(--wash);border:1px solid var(--border);border-radius:9px;padding:7px 14px;cursor:pointer}
+button[aria-pressed=true]{font-weight:600;color:var(--tint);border-color:var(--tint)}
+pre{padding:16px;border-radius:10px;border:1px solid var(--border);background:var(--wash);white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,monospace}
+.row{justify-content:space-between}footer{border-top:1px solid var(--border);margin-top:24px;padding-top:15px;font-size:14px}
+strong{color:var(--ink)}
+</style>
+<script defer src="setup.js"></script>
+</head>
+<body data-app="change-monitor">
+<header><img src="mcp/icon.png" alt="" width="64" height="64"><div><small>本地 MCP 工具　/　v1.0.0</small><h1>信息变化监控</h1></div></header>
+<h2>1　连接 AI 客户端</h2>
+<p>需要 Node.js 20 或更新版本。解压后请保留整个目录，配置后不要移动它。</p>
+<nav aria-label="客户端"><button id="codex">Codex</button><button id="claude">Claude Code</button><button id="cursor">Cursor</button><button id="generic">其他客户端</button></nav>
+<p id="hint"></p><pre id="command"></pre>
+<div class="row"><button id="copy">复制配置</button><small id="status" role="status">配置只在此页面生成</small></div>
+<h2>2　用虚构数据验证</h2>
+<p>新建对话，发送下面这句话。客户端如提示授权，请先核对工具名称。</p>
+<pre>请调用 change_demo，列出展馆公告中新增、变更和撤销的条目。</pre>
+<p>预期结果　<strong>新增 1 条，变更 1 条，撤销 1 条</strong></p>
+<footer><p>本地文件对比只返回变化数量。进程重启后需要重新建立基线。 真实文件需另外指定，工具结果会传给 AI 客户端。</p></footer>
+</body>
+</html>

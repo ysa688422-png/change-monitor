@@ -1,0 +1,33 @@
+{
+  "manifest_version": "0.3",
+  "name": "change-monitor",
+  "display_name": "信息变化监控",
+  "version": "1.0.0",
+  "description": "比较两段文字，或检查预先指定的本地文本文件，按新增、变更和撤销分类。",
+  "author": {
+    "name": "ysa688422-png"
+  },
+  "homepage": "https://github.com/ysa688422-png/change-monitor",
+  "icon": "mcp/icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "mcp/server.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/mcp/server.cjs"
+      ],
+      "env": {
+        "CHANGE_FILE": "${user_config.source_file}"
+      }
+    }
+  },
+  "user_config": {
+    "source_file": {
+      "type": "file",
+      "title": "本地文件（可留空）",
+      "description": "UTF-8 .txt 或 .md 文件，最多 500 KiB。不选文件也能试用模拟数据。",
+      "required": false
+    }
+  }
+}

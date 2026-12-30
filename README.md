@@ -1,5 +1,23 @@
 # 信息变化监控
 
+比较两段文字，或检查预先指定的本地文本文件，按新增、变更和撤销分类。 支持本地 MCP 对话工具。需要定时检查公开网页时可另用 Python 或 Docker。
+
+## 连接 AI 客户端
+
+在支持本机 MCP 标准输入输出的客户端里添加 `node`，参数是 `mcp/server.cjs` 的绝对路径。需要 Node.js 20 或更新版本，无需 npm 依赖。下载后双击 `start.html` 即可生成对应路径的配置。
+
+[安装指南](docs/安装指南.md) · [隐私说明](docs/隐私说明.md) · [定时检查与 Docker 部署](docs/定时部署.md)
+
+| 工具 | 用法 |
+| --- | --- |
+| `change_demo` | 演示虚构展馆公告的变化，新增、变更和撤销各 1 条 |
+| `compare_text` | 比较两段提供给客户端的文字，返回数量和部分原文片段 |
+| `check_local_changes` | 首次读取使用者指定的 `CHANGE_FILE` 并在内存中建档，此后仅报告变化数量。进程重启后重新建档 |
+
+文件检查只在调用时进行，定时任务由独立命令行工具运行。 本地 MCP 工具不主动联网。AI 客户端可能把结果转发给模型，请先用演示数据。
+
+## 独立使用 Python 监控
+
 比较两次保存的公告、开放时间或活动清单。工具会略过重复内容、空白变化和整行换序，只列出新增、变更和撤销的条目。
 
 [查看示例报告](examples/report.md) · [公开网页检查](docs/网页监控.md) · [对比逻辑](monitor.py)
@@ -57,3 +75,12 @@ python3 monitor.py check examples/after.html --source-id exhibit --ignore-prefix
 ```sh
 python3 -m unittest discover -s tests -v
 ```
+
+## 测试与打包 MCP 工具
+
+```sh
+node --test tests/*.test.cjs
+python3 scripts/package.py
+```
+
+打包需要 Python 3.10 或更高版本。脚本只打包文件清单里指定的源码和说明，在 `dist/` 生成通用 ZIP、本地 MCPB 扩展包和 SHA-256 校验文件。

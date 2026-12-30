@@ -1,0 +1,23 @@
+services:
+  demo:
+    build: .
+    network_mode: none
+    restart: "no"
+
+  watch:
+    profiles: ["watch"]
+    build: .
+    init: true
+    restart: "no"
+    command:
+      - python
+      - watch.py
+      - --url
+      - "${WATCH_URL:-}"
+      - --interval
+      - "${WATCH_INTERVAL:-3600}"
+    volumes:
+      - state:/app/.monitor
+
+volumes:
+  state:

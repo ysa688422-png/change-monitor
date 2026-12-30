@@ -1,0 +1,8 @@
+**
+!monitor.py
+!watch.py
+!fetch_page.py
+!examples/
+examples/*
+!examples/before.html
+!examples/after.html

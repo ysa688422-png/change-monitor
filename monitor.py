@@ -81,9 +81,13 @@ def clip(row):
 
 
 def report(before, after):
+    return _report_details(before, after)[0]
+
+
+def _report_details(before, after):
     title = "# 变化摘要\n\n"
     if before is None:
-        return title + f"首次建立基线，共记录 {len(after)} 条。\n"
+        return title + f"首次建立基线，共记录 {len(after)} 条。\n", None
     added = set(after) - set(before)
     removed = set(before) - set(after)
     old, new = keyed(before), keyed(after)
@@ -94,7 +98,7 @@ def report(before, after):
             added.remove(new[key])
             changed.append(f"{clip(old[key])} → {clip(new[key])}")
     if not (added or removed or changed):
-        return title + "未发现实质变化。\n"
+        return title + "未发现实质变化。\n", None
     groups = [("新增", sorted(added)), ("变更", changed), ("撤销", sorted(removed))]
     result = title + "，".join(f"{name} {len(items)} 条" for name, items in groups) + "。\n"
     for name, items in groups:
@@ -106,7 +110,7 @@ def report(before, after):
             result += "    " + (item if name == "变更" else clip(item)) + "\n"
         if len(items) > 5:
             result += f"\n另有 {len(items) - 5} 条未展开。\n"
-    return result
+    return result, (len(added), len(changed), len(removed))
 
 
 def atomic_write(path, data):
@@ -124,7 +128,7 @@ def atomic_write(path, data):
 
 
 def check(text: str, source_id: str, *, is_html: bool = False,
-          ignore_prefixes=(), store=Path(".monitor")) -> str:
+          ignore_prefixes=(), store=Path(".monitor"), on_change=None) -> str:
     """Compare a complete snapshot, persist the result and return Markdown."""
     if not isinstance(source_id, str) or not source_id.strip():
         raise ValueError("来源标识不能为空")
@@ -148,9 +152,14 @@ def check(text: str, source_id: str, *, is_html: bool = False,
             isinstance(x, str) and normalize(x) == x and x for x in previous
         ):
             raise ValueError("历史基线格式异常，请先检查备份")
-    digest = report(previous, rows)
-    atomic_write(output, digest)
-    if previous is None or set(previous) != rows:
+    digest, counts = _report_details(previous, rows)
+    # Polling should preserve the latest useful diff across quiet checks.
+    if on_change is None or previous is None or counts is not None:
+        atomic_write(output, digest)
+    if counts is not None and on_change is not None:
+        # A failed alert write must not advance the baseline.
+        on_change(key, counts)
+    if previous is None or counts is not None:
         atomic_write(state, json.dumps(sorted(rows), ensure_ascii=False) + "\n")
     return digest
 

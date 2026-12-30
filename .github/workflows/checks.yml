@@ -1,17 +1,74 @@
-name: Offline checks
+name: Verify packages
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests -v
-      - run: python monitor.py demo
+      - name: Test tools and the two unpacked distributions
+        run: |
+          node --check setup.js
+          node --test tests/*.test.cjs
+          python scripts/package.py
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          for kind in zip mcpb; do
+            folder="$RUNNER_TEMP/pkg-$kind"
+            unzip -q "dist/change-monitor.$kind" -d "$folder"
+            TEST_BUNDLE="$folder" node --test tests/stdio.test.cjs
+          done
+      - name: Test the Python monitor
+        run: |
+          python -m unittest discover -s tests -v
+          python monitor.py demo
+      - name: Verify Compose and run offline container checks
+        run: |
+          docker compose --profile watch config --quiet
+          docker build --tag local-monitor:test .
+          docker run --rm --network none local-monitor:test
+          docker run --rm --network none local-monitor:test sh -ec '
+            python watch.py --file examples/before.html --ignore-prefix 更新于 --source-id exhibit --once
+            python watch.py --file examples/after.html --ignore-prefix 更新于 --source-id exhibit --once
+            test -s "$(find .monitor/alerts -name "*.md" -print -quit)"
+            test -z "$(python watch.py --file examples/after.html --ignore-prefix 更新于 --source-id exhibit --once)"
+          '
+      - name: Validate the MCPB manifest
+        run: npx --yes --ignore-scripts @anthropic-ai/mcpb@2.1.2 validate manifest.json
+  preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Capture the example without local paths
+        run: |
+          if ! fc-match -f '%{family}' 'Noto Sans CJK SC' | grep -q 'CJK'; then
+            sudo apt-get update -qq
+            sudo apt-get -q install -y fonts-noto-cjk
+          fi
+          mkdir -p "$RUNNER_TEMP/previews"
+          capture() {
+            timeout 40 google-chrome --headless --no-first-run --disable-background-networking \
+              --user-data-dir="$RUNNER_TEMP/chrome-$1" --window-size=1280,800 \
+              --screenshot="$RUNNER_TEMP/previews/$1.png" "file://$PWD/$2"
+            test -s "$RUNNER_TEMP/previews/$1.png"
+          }
+          capture connect 'start.html#example'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: ${{ runner.temp }}/previews/*.png
+          if-no-files-found: error
+          retention-days: 3
