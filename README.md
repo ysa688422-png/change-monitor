@@ -1,10 +1,20 @@
 # 信息变化监控
 
-比较两段文字，或检查预先指定的本地文本文件，按新增、变更和撤销分类。 支持本地 MCP 对话工具。需要定时检查公开网页时可另用 Python 或 Docker。
+比较两段文字，或检查预先指定的本地文本文件，按新增、变更和撤销分类。支持本地 MCP 对话工具。需要定时检查公开网页时可另用 Python 或 Docker。
+
+**[下载通用 ZIP](https://github.com/ysa688422-png/change-monitor/releases/latest/download/change-monitor.zip)**　·　**[下载 Claude Desktop 扩展包](https://github.com/ysa688422-png/change-monitor/releases/latest/download/change-monitor.mcpb)**　·　[版本与校验值](https://github.com/ysa688422-png/change-monitor/releases/latest)
+
+| 想怎么用 | 第一步 |
+| --- | --- |
+| Codex、Claude Code、Cursor 等本地 MCP 客户端 | 解压通用 ZIP，双击 `start.html`，选择客户端并复制配置 |
+| 支持安装本地扩展的 Claude Desktop | 在扩展管理中导入 `.mcpb` 文件。初次使用可以不选本地文件 |
+| 定时检查网页或使用 Docker | [下载项目源码](https://github.com/ysa688422-png/change-monitor/archive/refs/tags/v1.0.0.zip)，按[部署说明](docs/定时部署.md)运行 |
+
+![使用示例路径的本地 MCP 配置向导](docs/connect.png)
 
 ## 连接 AI 客户端
 
-在支持本机 MCP 标准输入输出的客户端里添加 `node`，参数是 `mcp/server.cjs` 的绝对路径。需要 Node.js 20 或更新版本，无需 npm 依赖。下载后双击 `start.html` 即可生成对应路径的配置。
+在支持本机 MCP 标准输入输出的客户端里添加 `node`，参数是 `mcp/server.cjs` 的绝对路径。需要 Node.js 20 或更新版本，无需 npm 依赖。可以先让 AI 调用 `change_demo` 试用虚构示例。
 
 [安装指南](docs/安装指南.md) · [隐私说明](docs/隐私说明.md) · [定时检查与 Docker 部署](docs/定时部署.md)
 
@@ -14,7 +24,7 @@
 | `compare_text` | 比较两段提供给客户端的文字，返回数量和部分原文片段 |
 | `check_local_changes` | 首次读取使用者指定的 `CHANGE_FILE` 并在内存中建档，此后仅报告变化数量。进程重启后重新建档 |
 
-文件检查只在调用时进行，定时任务由独立命令行工具运行。 本地 MCP 工具不主动联网。AI 客户端可能把结果转发给模型，请先用演示数据。
+文件检查只在调用时进行，定时任务由独立命令行工具运行。本地 MCP 工具不主动联网。AI 客户端可能把结果转发给模型，请先用演示数据。
 
 ## 独立使用 Python 监控
 
